@@ -1,3 +1,5 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
+
 export async function requestRoutePlan({
   origin,
   destination,
@@ -9,7 +11,7 @@ export async function requestRoutePlan({
 }) {
   let response
   try {
-    response = await fetch('/api/route-plan/', {
+    response = await fetch(`${API_BASE_URL}/route-plan/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -24,7 +26,7 @@ export async function requestRoutePlan({
     })
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') throw error
-    throw new Error('Could not reach the routing API. Check that the Django server is running.')
+    throw new Error(`Could not reach the routing API at ${API_BASE_URL}. Check that the Django server is running.`)
   }
 
   let payload
@@ -32,7 +34,7 @@ export async function requestRoutePlan({
     payload = await response.json()
   } catch {
     if (!response.ok && response.status >= 500) {
-      throw new Error('Django is not responding at 127.0.0.1:8000. Start the backend with `python manage.py runserver 127.0.0.1:8000` from the backend folder.')
+      throw new Error(`The routing API at ${API_BASE_URL} returned an invalid response.`)
     }
     throw new Error('The routing API returned an invalid response.')
   }
